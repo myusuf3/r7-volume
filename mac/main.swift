@@ -53,8 +53,7 @@ final class HUD {
         let background = NSVisualEffectView(frame: panel.frame)
         background.material = .hudWindow
         background.state = .active
-        background.wantsLayer = true
-        background.layer?.cornerRadius = 14
+        background.maskImage = Self.roundedMask(radius: 14)
         let icon = NSImageView(image: knobImage)
         icon.frame = NSRect(x: 14, y: 14, width: 24, height: 24)
         bar.isIndeterminate = false
@@ -70,6 +69,18 @@ final class HUD {
         panel.level = .statusBar
         panel.ignoresMouseEvents = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+    }
+
+    /// The blur is drawn behind the window, so rounding the view's layer would leave its square corners showing.
+    private static func roundedMask(radius: CGFloat) -> NSImage {
+        let side = radius * 2 + 1
+        let mask = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        mask.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        mask.resizingMode = .stretch
+        return mask
     }
 
     func show(level: Int, max: Int) {

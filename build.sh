@@ -5,8 +5,8 @@
 #   install        build, then put the Mac app in /Applications
 set -euo pipefail
 cd "$(dirname "$0")"
-version=0.1.0
-version_code=1
+version=0.1.1
+version_code=2
 cache="$HOME/Library/Caches/r7volume"
 signing="${R7VOLUME_KEYSTORE:-$HOME/Library/Application Support/R7Volume Signing/helper.keystore}"
 src=helper/src/io/github/myusuf3/r7volume/helper

@@ -13,6 +13,10 @@ import android.widget.TextView;
  * changes, so this must never leave a task behind.
  */
 public final class PairActivity extends Activity {
+    private static final int REFRESH_MS = 300;
+
+    private TextView status;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -22,10 +26,28 @@ public final class PairActivity extends Activity {
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setGravity(Gravity.CENTER);
-        page.addView(text("R7 Volume is running", 20, false));
+        status = text("", 20, false);
+        page.addView(status);
+        showStatus();
         page.addView(text(PairingCode.forDisplay(HelperService.pairingCode(this)), 28, true));
         page.addView(text("On your Mac, choose \u201cPair with R7\u2026\u201d in the R7 Volume menu and type this code.", 16, false));
         setContentView(page);
+    }
+
+    /** The service starts after this screen does, so its result arrives a moment later. */
+    private void showStatus() {
+        if (isFinishing()) return;
+        switch (HelperService.status()) {
+            case RUNNING:
+                status.setText("R7 Volume is running");
+                break;
+            case PORT_TAKEN:
+                status.setText("R7 Volume can\u2019t start because another app is in its place. Uninstall any older R7 Volume, then open this again.");
+                break;
+            default:
+                status.setText("Starting\u2026");
+        }
+        status.postDelayed(this::showStatus, REFRESH_MS);
     }
 
     private TextView text(String value, int size, boolean code) {

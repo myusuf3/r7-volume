@@ -26,6 +26,10 @@ public final class HelperService extends Service {
     private static final int PORT = 47107;
     private static final int STREAM = AudioManager.STREAM_MUSIC;
 
+    enum Status { STARTING, RUNNING, PORT_TAKEN }
+
+    private static Status status = Status.STARTING;
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private VolumeServer server;
     private NsdManager nsd;
@@ -33,6 +37,11 @@ public final class HelperService extends Service {
     private ConnectivityManager.NetworkCallback networks;
     private WifiManager.WifiLock wifiLock;
     private PowerManager.WakeLock wakeLock;
+
+    /** Main thread only, like everything that changes it. */
+    static Status status() {
+        return status;
+    }
 
     static void start(Context context) {
         context.startForegroundService(new Intent(context, HelperService.class));
@@ -69,10 +78,12 @@ public final class HelperService extends Service {
             });
         } catch (IOException e) {
             Log.e(TAG, "cannot listen", e);
+            status = Status.PORT_TAKEN;
             stopSelf();
             return;
         }
         server.start();
+        status = Status.RUNNING;
 
         // Without these the R7 stops answering soon after its screen turns off.
         wifiLock = getApplicationContext().getSystemService(WifiManager.class)
@@ -134,6 +145,7 @@ public final class HelperService extends Service {
         withdraw();
         server.stop();
         server = null;
+        status = Status.STARTING;
         wifiLock.release();
         wakeLock.release();
     }
